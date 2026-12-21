@@ -1,0 +1,83 @@
+# ==============================================================================
+# ARTEX × OWASP Juice Shop × ModSecurity WAF Lab — .gitignore
+# ==============================================================================
+
+# --- Runtime logs, PIDs & generated WAF config ---
+/logs/
+/waf-config/
+*.log
+*.pid
+
+# --- ARTEX runtime data, secrets & build artifacts ---
+/artex/data/
+/artex/jwt.key
+/artex/artex
+/artex/artex.new
+/artex/artex.new.sha256
+/artex/artex.old
+/artex/artex.failed
+/artex/artex.upgrade.json
+/artex/scheduler_state.json
+/artex/server/webui/dist/
+/artex/dist/
+/artex/web/node_modules/
+/artex/web/.next/
+/artex/web/out/
+/artex/web/tsconfig.tsbuildinfo
+/artex/web/next-env.d.ts
+/artex/bench/
+
+# --- WAF Dashboard runtime/build artifacts ---
+/dashboard/waf-dashboard
+/dashboard/data/
+
+# --- Juice Shop runtime/build artifacts ---
+/juice-shop/node_modules/
+/juice-shop/frontend/node_modules/
+/juice-shop/frontend/.angular/
+/juice-shop/frontend/dist/
+/juice-shop/build/
+/juice-shop/dist/
+/juice-shop/logs/
+/juice-shop/data/juiceshop.sqlite
+
+# --- Live Report generated outputs & runtime state (live_monitor.py is kept) ---
+/reports/*.html
+/reports/live_timeline_state.json
+/reports/*.tmp
+
+# --- Databases & secrets ---
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+*.local
+
+# --- Python / Node / Go caches ---
+__pycache__/
+*.py[cod]
+!/juice-shop/ftp/encrypt.pyc
+.venv/
+venv/
+node_modules/
+.next/
+.cache/
+
+# --- OS & IDE / Agent local state ---
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*.tmp
+*~
+/.claude/
+/artex/.claude/
+.playwright-mcp/
+.playwright-cli/

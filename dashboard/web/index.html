@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAF Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo" id="brand-logo"></div>
+      <div>
+        <div class="brand-name">WAF Console</div>
+        <div class="brand-sub" id="brand-sub">ModSecurity v3 · CRS v4</div>
+      </div>
+    </div>
+    <div class="lang" id="lang-switch">
+      <button data-lang="en">EN</button><button data-lang="ja">日本語</button><button data-lang="zh">中文</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-status" id="side-status"></div>
+  </aside>
+  <main class="main" id="view"></main>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+<script src="vendor/echarts-5.5.1.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/dashboard.js"></script>
+<script src="js/pages/logs.js"></script>
+<script src="js/pages/bots.js"></script>
+<script src="js/pages/replay.js"></script>
+<script src="js/pages/rulesets.js"></script>
+<script src="js/pages/custom.js"></script>
+<script src="js/pages/ip.js"></script>
+<script src="js/pages/ratelimit.js"></script>
+<script src="js/pages/juice.js"></script>
+<script src="js/pages/reports.js"></script>
+<script src="js/pages/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

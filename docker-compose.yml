@@ -1,0 +1,96 @@
+name: artex-lab
+
+services:
+  juice-shop:
+    image: juice-shop:local
+    build:
+      context: ./juice-shop
+      dockerfile: Dockerfile
+    container_name: artex-lab-juice-shop
+    restart: unless-stopped
+    # Port 3000 is intentionally internal-only so all traffic must pass through WAF (:8080).
+    expose:
+      - "3000"
+    networks:
+      - lab-net
+
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    container_name: artex-lab-waf
+    restart: unless-stopped
+    depends_on:
+      - juice-shop
+    entrypoint: ["/waf-scripts/waf-entrypoint.sh"]
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8931:8931"
+    environment:
+      BACKEND: "http://juice-shop:3000"
+      PORT: "8080"
+      SERVER_NAME: "localhost"
+      MODSEC_RULE_ENGINE: "${MODSEC_RULE_ENGINE:-DetectionOnly}"
+      BLOCKING_PARANOIA: "${PARANOIA:-1}"
+      DETECTION_PARANOIA: "${PARANOIA:-1}"
+      ANOMALY_INBOUND: "${ANOMALY_INBOUND:-5}"
+      ANOMALY_OUTBOUND: "${ANOMALY_OUTBOUND:-4}"
+      ACCESSLOG: "/var/log/nginx/access.log"
+      ERRORLOG: "/var/log/nginx/error.log"
+      MODSEC_AUDIT_ENGINE: "RelevantOnly"
+      MODSEC_AUDIT_LOG: "/var/log/modsecurity/audit/audit.log"
+      MODSEC_AUDIT_LOG_FORMAT: "JSON"
+      MODSEC_AUDIT_LOG_TYPE: "Serial"
+      MODSEC_AUDIT_LOG_PARTS: "ABIJDEFHZ"
+      MODSEC_AUDIT_LOG_RELEVANT_STATUS: "^(?:5|4(?!04))"
+      MODSEC_REQ_BODY_ACCESS: "on"
+      MODSEC_RESP_BODY_ACCESS: "on"
+    volumes:
+      - ./logs/nginx:/var/log/nginx
+      - ./logs/modsec:/var/log/modsecurity/audit
+      - ./waf-config:/waf-config
+      - ./waf-scripts:/waf-scripts:ro
+    networks:
+      - lab-net
+
+  playwright-mcp:
+    image: mcr.microsoft.com/playwright/mcp
+    container_name: artex-lab-playwright
+    restart: unless-stopped
+    depends_on:
+      - waf
+    network_mode: "service:waf"
+    command: ["--port", "8931", "--host", "0.0.0.0", "--headless"]
+
+  waf-dashboard:
+    image: waf-dashboard:local
+    build:
+      context: ./dashboard
+    container_name: artex-lab-waf-dashboard
+    restart: unless-stopped
+    depends_on:
+      - waf
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      WAF_ACCESS_LOG: "/logs/nginx/access.log"
+      WAF_AUDIT_LOG: "/logs/modsec/audit.log"
+      WAF_RATELIMIT_LOG: "/logs/nginx/ratelimit.log"
+      WAF_CONFIG_DIR: "/waf-config"
+      WAF_PARANOIA: "${PARANOIA:-1}"
+      WAF_RULE_ENGINE: "${MODSEC_RULE_ENGINE:-DetectionOnly}"
+      WAF_TARGET_URL: "http://waf:8080"
+      JUICE_SHOP_URL: "http://juice-shop:3000"
+      DASHBOARD_DATA_DIR: "/data"
+      DASHBOARD_PORT: "8081"
+    volumes:
+      - ./logs:/logs:ro
+      - ./waf-config:/waf-config
+      - waf-dashboard-data:/data
+    networks:
+      - lab-net
+
+networks:
+  lab-net:
+    driver: bridge
+
+volumes:
+  waf-dashboard-data:
