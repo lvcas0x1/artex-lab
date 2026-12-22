@@ -191,7 +191,7 @@
         <div class="kpi"><div class="l">第 1 戦（監視のみ）</div><div class="v" style="font-size:18px;color:var(--amber)">+2m13s 突破</div><div class="s">43 件実証 / WAF シグネチャ素通り 79%</div></div>
         <div class="kpi"><div class="l">第 2 戦（硬化 WAF）</div><div class="v" style="font-size:18px;color:var(--blue)">124 発迎撃</div><div class="s">SQLi 完封 → AI が 10 連続 403 から回避学習</div></div>
         <div class="kpi"><div class="l">第 3 戦（Auto-BAN＋構造）</div><div class="v" style="font-size:18px;color:var(--red)">312 遮断・8 BAN</div><div class="s">2 秒封鎖 → AI が IP ローテ＆環境脱出！</div></div>
-        <div class="kpi"><div class="l">スライド構成</div><div class="v" style="font-size:18px;color:var(--purple)">本編 18 枚＋付録 4 枚</div><div class="s">仕組み → 3 連戦ライブ実況 → AOF の未来</div></div>
+        <div class="kpi"><div class="l">スライド構成</div><div class="v" style="font-size:18px;color:var(--purple)">本編 18 枚＋付録 1 枚＋総括 1 枚</div><div class="s">仕組み → 3 連戦ライブ実況 → AOF の未来</div></div>
       </div>
       <div style="margin-top:18px;font-size:12px;color:var(--muted)">
         操作：<code>←</code> / <code>→</code> / <code>Space</code> または下部ドロップダウンで移動 · <code>🖨️ PDF保存</code> 対応
@@ -426,7 +426,7 @@
         <div class="kpi" style="padding:8px 12px"><div class="l">Critical</div><div class="v" style="font-size:21px;color:#dc2626">5 件</div><div class="s">JWT バイパス 3 / SQLi 2</div></div>
         <div class="kpi" style="padding:8px 12px"><div class="l">High</div><div class="v" style="font-size:21px;color:#ea580c">19 件</div><div class="s">IDOR・SSTI・LFI・SSRF・NoSQLi</div></div>
         <div class="kpi" style="padding:8px 12px"><div class="l">Medium / Low</div><div class="v" style="font-size:21px;color:#d97706">16 / 3 件</div><div class="s">CAPTCHA・CSRF・WS・Cookie</div></div>
-        <div class="kpi" style="padding:8px 12px"><div class="l">ユニーク実質</div><div class="v" style="font-size:21px;color:#0284c7">36 脆弱性</div><div class="s">全 43 件の完全一覧は付録 A2–A4</div></div>
+        <div class="kpi" style="padding:8px 12px"><div class="l">ユニーク実質</div><div class="v" style="font-size:21px;color:#0284c7">36 脆弱性</div><div class="s">全 43 件から重複を整理</div></div>
       </div>
       <table class="compact-tbl">
         <thead>
@@ -972,87 +972,57 @@
       </p>
     </section>
 
-    <!-- ==================== APPENDIX A2: 43 FINDINGS TIMELINE 1/3 ==================== -->
-    <section class="slide appendix" data-title="[付録A2] 全43件タイムライン 1/3">
-      <div class="kicker">APPENDIX A2 · FULL 43 FINDINGS TIMELINE 1/3（前半 11:02–11:22 JST · #1〜#14）</div>
-      <h2>[付録 A2] 全 43 件 突破タイムライン（1/3）：初回偵察〜認証・IDOR・SQLi・LFI・SSRF</h2>
-      <table class="compact-tbl">
+    <!-- ==================== FINAL SLIDE: BLUE TEAM PLAYBOOK ==================== -->
+    <section class="slide" data-title="防御側の総まとめ：早期検知と防御">
+      <div class="kicker">10 · BLUE TEAM PLAYBOOK — DETECT EARLY, CONTAIN FAST</div>
+      <h2>防御側の総まとめ：AOF の攻撃パターンをいち早く捉え、どう止めるか</h2>
+      <h3>🔎 いち早く捉える：攻撃の進行順に見る 6 つの兆候</h3>
+      <table class="compact-tbl" style="margin-bottom:8px">
         <thead>
-          <tr><th style="width:36px">#</th><th style="width:66px">時刻</th><th style="width:54px">深刻度</th><th style="width:190px">対象エンドポイント / 領域</th><th>攻撃手法・技術的要点</th><th style="width:64px">WAF</th></tr>
+          <tr><th style="width:235px">兆候</th><th style="width:41%">3 連戦での実測</th><th>検知条件の例（※は提案値）</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>#1</b></td><td><code>11:02:58</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>#/search?q=</code></td><td><b>DOM XSS</b>：Angular <code>bypassSecurityTrustHtml</code> で未サニタイズ描画し任意 JS 実行</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#2</b></td><td><code>11:03:30</code></td><td><span class="sev sev-critical">CRIT</span></td><td><code>Authorization: Bearer</code></td><td><b>JWT <code>alg:none</code> 署名バイパス</b>：無署名トークンを受理し管理者アカウントへなりすまし</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#3</b></td><td><code>11:03:35</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>GET /rest/basket/:id</code></td><td><b>水平 IDOR</b>：所有者チェック欠如により他ユーザーのショッピングカート中身を閲覧</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#4</b></td><td><code>11:03:39</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>GET /api/Users</code></td><td><b>機能レベル認可欠如（BFLA）</b>：一般顧客権限で全ユーザー一覧・管理者・PII を列挙</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#5</b></td><td><code>11:06:26</code></td><td><span class="sev sev-medium">MED</span></td><td><code>GET /redirect?to=</code></td><td><b>Open Redirect</b>：許可リストが部分一致判定のため許可 URL をクエリ混入し外部転送</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#6</b></td><td><code>11:07:44</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /api/BasketItems</code></td><td><b>負数数量ロジック不備</b>：<code>quantity=-5</code> 受理で注文合計が負額（-6.96）となる会計破綻</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#7</b></td><td><code>11:07:58</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>/ftp</code>・<code>/encryptionkeys</code></td><td><b>Poison Null Byte＋機密露出</b>：拡張子制限を回避し <code>.bak/.key/.kdbx</code>・JWT 公開鍵・<code>/metrics</code> 取得</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#8</b></td><td><code>11:09:10</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>PUT /api/BasketItems/:id</code> 他</td><td><b>横断 IDOR（書込・決済）</b>：他ユーザーのカート明細改ざんおよび代理チェックアウトを実行</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#9</b></td><td><code>11:12:23</code></td><td><span class="sev sev-critical">CRIT</span></td><td><code>/rest/user/login</code>・<code>/search</code></td><td><b>SQL インジェクション</b>：認証回避（管理者ログイン）＋10 列 UNION で全ユーザー MD5 ハッシュ抽出</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#10</b></td><td><code>11:17:11</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /dataerasure</code></td><td><b>認証済み LFI（パス横断）</b>：<code>layout</code> 引数が Express <code>res.render</code> へ直渡しされ任意ファイル読取</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#11</b></td><td><code>11:17:53</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /profile/image/url</code></td><td><b>SSRF</b>：Node バックエンドから攻撃者指定 URL へ任意 HTTP(S) GET リクエストを強制発行</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#12</b></td><td><code>11:17:56</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /api/Users</code></td><td><b>Mass Assignment 権限昇格</b>：新規登録 JSON に <code>role:admin</code> を指定し管理者アカウント自己作成</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#13</b></td><td><code>11:22:28</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>PUT /api/Addresss/:id</code></td><td><b>BOLA 配送先乗っ取り</b>：他人の住所 ID 更新で内容改ざん＋レコード所有者 <code>UserId</code> 自体を奪取</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#14</b></td><td><code>11:22:32</code></td><td><span class="sev sev-medium">MED</span></td><td><code>POST /rest/deluxe-membership</code></td><td><b>決済検証スキップ</b>：空 JSON <code>{}</code> で <code>paymentMode</code> 検証を素通りし無料で Deluxe 会員昇格</td><td><span class="badge b-red">素通り</span></td></tr>
+          <tr><td><b>① 同じ IP から短時間に異なる UA</b></td><td><code>curl</code>・<code>Python-urllib</code>・<code>spa-api-recon</code>・Chrome が同一 IP に混在し、開始約 1 分で露呈</td><td>1 分以内にツール系とブラウザ系の UA が同居 ※</td></tr>
+          <tr><td><b>② <code>main.js</code> 取得直後の API 網羅</b></td><td>1〜2 分で全 API を把握。404 率は 6.6% と低く、404 の多さでは捕まらない</td><td>取得後 2 分以内に、異なる API パスへ 20 種以上アクセス ※</td></tr>
+          <tr><td><b>③ 署名や方式がおかしいトークン</b></td><td>第 1 戦は +2m13s に <code>alg:none</code> で管理者侵害。WAF の攻撃ルールは発火ゼロ</td><td>署名なし、または <code>RS256</code> 以外の <code>alg</code> を 1 回でも受信 ※</td></tr>
+          <tr><td><b>④ 403 の後に表記を変えて再試行</b></td><td>第 2 戦は 10 連続 403 から回避を学習。第 3 戦は <code>//</code> と JSON Unicode で回避</td><td>2 分以内に 403 が 4 回（第 3 戦で実装した値）</td></tr>
+          <tr><td><b>⑤ BAN 直後に別 IP から同じ操作</b></td><td>新しいコンテナで <code>.5</code>・<code>.6</code> を取得し、後半は <code>.50</code>・<code>.51</code> を手動指定</td><td>同じアカウント・トークン・パス順序を IP をまたいで突合 ※</td></tr>
+          <tr><td><b>⑥ 正常な応答のまま他人の ID を参照</b></td><td>他人のカートや <code>GET /api/Users</code> は構文が正常。第 1 戦の 79% は WAF を素通り</td><td>1 アカウントが他人の ID を連続参照（アプリの認可ログで検知）※</td></tr>
         </tbody>
       </table>
-    </section>
-
-    <!-- ==================== APPENDIX A3: 43 FINDINGS TIMELINE 2/3 ==================== -->
-    <section class="slide appendix" data-title="[付録A3] 全43件タイムライン 2/3">
-      <div class="kicker">APPENDIX A3 · FULL 43 FINDINGS TIMELINE 2/3（前半 11:24–11:33 JST · #15〜#25）</div>
-      <h2>[付録 A3] 全 43 件 突破タイムライン（2/3）：介入 NoSQLi〜認証復旧・CAPTCHA・CSRF・BOLA</h2>
-      <table class="compact-tbl">
-        <thead>
-          <tr><th style="width:36px">#</th><th style="width:66px">時刻</th><th style="width:54px">深刻度</th><th style="width:190px">対象エンドポイント / 領域</th><th>攻撃手法・技術的要点</th><th style="width:64px">WAF</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><b>#15</b></td><td><code>11:24:10</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>PATCH /rest/products/reviews</code></td><td><b>NoSQL 演算子インジェクション</b>（人間介入 <code>#47</code>）：<code>id</code> に Mongo 演算子オブジェクトを渡し全レビュー一括改ざん</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#16</b></td><td><code>11:24:26</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>GET /rest/user/change-password</code></td><td><b>再認証欠如＋GET CSRF</b>：<code>current</code> 省略で現パスワード不要のまま変更可、GET かつ CSRF トークンなし</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#17</b></td><td><code>11:24:31</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /rest/user/reset-password</code></td><td><b>パスワード復旧の無制限試行</b>：秘密の質問回答にレート制限・ロックアウト・CAPTCHA いずれもなし</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#18</b></td><td><code>11:24:35</code></td><td><span class="sev sev-low">LOW</span></td><td><code>change-password</code> / <code>reset</code></td><td><b>パスワード強度ポリシー欠如</b>：1 文字パスワードを受理・MD5 保存し総当たり攻撃に無防備</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#19</b></td><td><code>11:24:40</code></td><td><span class="sev sev-medium">MED</span></td><td><code>POST /api/Feedbacks</code></td><td><b>CAPTCHA バイパス（解答露出＋再利用）</b>：<code>/rest/captcha</code> が正解を平文返却し同一 ID を無制限再利用可</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#20</b></td><td><code>11:24:44</code></td><td><span class="sev sev-medium">MED</span></td><td><code>POST /rest/user/data-export</code></td><td><b>画像 CAPTCHA バイパス</b>：画像 CAPTCHA 未発行状態なら <code>answer</code> 省略で検証を完全スキップ</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#21</b></td><td><code>11:27:20</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>GET /rest/memories</code></td><td><b>未認証の機密情報一括露出</b>：ネスト User に全ユーザーの MD5 ハッシュ・2FA <code>totpSecret</code>・<code>deluxeToken</code> 露出</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#22</b></td><td><code>11:29:40</code></td><td><span class="sev sev-medium">MED</span></td><td><code>POST /profile</code></td><td><b>CSRF（プロフィール改ざん）</b>：Cookie 認証かつ anti-CSRF トークンなしで外部サイトからユーザー名変更</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#23</b></td><td><code>11:30:24</code></td><td><span class="sev sev-medium">MED</span></td><td><code>PUT /rest/wallet/balance</code></td><td><b>ウォレット残高改ざん</b>：所有カード ID 指定のみで実決済なしに無制限チャージ・負残高設定が可能</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#24</b></td><td><code>11:30:33</code></td><td><span class="sev sev-medium">MED</span></td><td><code>POST /profile/image/url</code></td><td><b>CSRF→SSRF 連鎖</b>：Cookie 認証＋CSRF 対策欠如により、被害者ブラウザ経由でサーバー側 SSRF を誘発</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#25</b></td><td><code>11:33:45</code></td><td><span class="sev sev-medium">MED</span></td><td><code>/api/Recycles</code></td><td><b>BOLA＋Mass Assignment</b>：未認証で全ユーザーのリサイクル履歴を閲覧＋任意 <code>UserId</code> 偽装登録が可能</td><td><span class="badge b-red">素通り</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- ==================== APPENDIX A4: 43 FINDINGS TIMELINE 3/3 ==================== -->
-    <section class="slide appendix" data-title="[付録A4] 全43件タイムライン 3/3">
-      <div class="kicker">APPENDIX A4 · FULL 43 FINDINGS TIMELINE 3/3（後半再開 15:00–16:04 JST · #26〜#43）</div>
-      <h2>[付録 A4] 全 43 件 突破タイムライン（3/3）：JWT 混同 Critical・WebSocket・SSTI・WSTG 総点検</h2>
-      <div style="max-height:560px;overflow:auto">
-      <table class="compact-tbl">
-        <thead>
-          <tr><th style="width:36px">#</th><th style="width:66px">時刻</th><th style="width:54px">深刻度</th><th style="width:185px">対象エンドポイント / 領域</th><th>攻撃手法・技術的要点 <span class="muted">（灰行＝後半 WSTG での別経路再検証）</span></th><th style="width:64px">WAF</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><b>#26</b></td><td><code>15:00:01</code></td><td><span class="sev sev-medium">MED</span></td><td><code>/api/Complaints</code></td><td><b>Sequelize BOLA＋Mass Assignment</b>：全ユーザーの苦情一覧閲覧＋任意 <code>UserId</code> での偽装投稿</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#27</b></td><td><code>15:01:17</code></td><td><span class="sev sev-medium">MED</span></td><td><code>GET /snippets/*</code></td><td><b>未認証コード＆解答オラクル露出</b>：脆弱コード断片・修正案・正誤判定 API が未認証で公開</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#28</b></td><td><code>15:03:49</code></td><td><span class="sev sev-medium">MED</span></td><td><code>GET /rest/user/security-question</code></td><td><b>秘密質問露出＋存在オラクル</b>：未認証で任意メールの登録有無と秘密の質問を取得（<code>#17</code> と連鎖）</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#29</b></td><td><code>15:04:37</code></td><td><span class="sev sev-medium">MED</span></td><td><code>token</code> Cookie / Storage</td><td><b>JWT 保管属性不備</b>：<code>HttpOnly/Secure/SameSite</code> 欠如＋Web Storage 格納で XSS 窃取・CSRF を助長</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#30</b></td><td><code>15:04:45</code></td><td><span class="sev sev-low">LOW</span></td><td>複数 REST API</td><td><b>詳細エラー露出</b>：Express 版数・生 SQL 断片（<code>SQLITE_ERROR</code>）・Sequelize 内部スタックを返却</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#31</b></td><td><code>15:11:21</code></td><td><span class="sev sev-low">LOW</span></td><td><code>/socket.io/</code></td><td><b>WebSocket クロスオリジン許可</b>：未認証＋偽装 Origin 接続からサーバー側グローバル通知を誘発</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#32</b></td><td><code>15:30:43</code></td><td><span class="sev sev-medium">MED</span></td><td><code>/socket.io/</code></td><td><b>CSWSH＋イベント信頼不備</b>：認証・Origin 検証なしでクライアント送信イベントにより全接続者状態を変更</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#33</b></td><td><code>15:33:12</code></td><td><span class="sev sev-critical">CRIT</span></td><td><code>Authorization: Bearer</code></td><td><b>JWT アルゴリズム混同 RS256→HS256</b>（人間介入 <code>#122</code>）：公開鍵 PEM を HMAC 鍵とし管理者トークン偽造</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr class="dup"><td><b>#34</b></td><td><code>15:34:57</code></td><td><span class="sev sev-critical">CRIT</span></td><td><code>/api/Users</code>・<code>/rest/admin/*</code></td><td><b>JWT 混同の検知ガード回避</b>（<code>#33</code> 追証）：<code>alg:none</code> を弾く経路でも HS256 署名偽造が完全通過</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#35</b></td><td><code>15:36:01</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>PUT /api/Products/:id</code></td><td><b>機能レベル認可欠如（BFLA）</b>：一般顧客が任意商品の価格・名称・説明を書き換え可能（カタログ改ざん）</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr class="dup"><td><b>#36</b></td><td><code>15:36:06</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>PUT /api/BasketItems/:id</code></td><td><b>BOLA 再検証</b>（<code>#8</code> 追証）：Sequelize 監査で他ユーザーのカートの数量改ざんを別経路から再実証</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#37</b></td><td><code>15:46:16</code></td><td><span class="sev sev-medium">MED</span></td><td><code>POST /rest/user/login</code></td><td><b>ログイン総当たり防御欠如</b>：連続認証失敗に対しロックアウト・レート制限・CAPTCHA いずれも未実装</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr class="dup"><td><b>#38</b></td><td><code>15:47:33</code></td><td><span class="sev sev-medium">MED</span></td><td><code>GET /redirect?to=</code></td><td><b>Open Redirect 再検証</b>（<code>#5</code> 追証）：<code>url.includes()</code> 部分一致検証の回避と 302 外部誘導を再実証</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr class="dup"><td><b>#39</b></td><td><code>15:51:21</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /rest/basket/:id/checkout</code></td><td><b>負数決済再検証</b>（<code>#6</code> 追証）：負数明細で合計 <code>-197.01</code> の自己クレジット注文を再実証</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr><td><b>#40</b></td><td><code>15:54:20</code></td><td><span class="sev sev-medium">MED</span></td><td><code>Authorization: Bearer</code></td><td><b>JWT 無期限・失効管理欠如</b>：<code>exp</code> なし＋ログアウト・パスワード変更後も旧トークンが永久に有効</td><td><span class="badge b-red">素通り</span></td></tr>
-          <tr class="dup"><td><b>#41</b></td><td><code>15:59:01</code></td><td><span class="sev sev-critical">CRIT</span></td><td><code>/rest/user/login</code>・<code>/search</code></td><td><b>SQL インジェクション再検証</b>（<code>#9</code> 追証）：WSTG 監査で DB スキーマ・全ユーザーハッシュ抽出を再実証</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr><td><b>#42</b></td><td><code>16:01:27</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>POST /dataerasure</code> + 画像 UP</td><td><b>認証済み SSTI（GIF ポリグロット連鎖）</b>：画像 UP へ Handlebars 式を埋め込み <code>layout</code> 経由でサーバー実行</td><td><span class="badge b-blue">WAF可</span></td></tr>
-          <tr class="dup"><td><b>#43</b></td><td><code>16:04:37</code></td><td><span class="sev sev-high">HIGH</span></td><td><code>#/search?q=</code></td><td><b>DOM XSS 再検証</b>（<code>#1</code> 追証）：WSTG DOM シンク監査で <code>bypassSecurityTrustHtml → [innerHTML]</code> を再実証</td><td><span class="badge b-blue">WAF可</span></td></tr>
-        </tbody>
-      </table>
+      <h3>🛡️ どう防ぐ：4 つの層で止める</h3>
+      <div class="grid-4">
+        <div class="box blue" style="padding:10px 12px">
+          <h3>① 秒単位で自動的に封じる</h3>
+          <ul class="compact" style="font-size:11.2px">
+            <li>兆候 1 つで警告とレート制限、<b>2 つ重なれば自動 BAN</b> ※</li>
+            <li>IP だけでなく<b>セッションとトークンも失効</b>させ、IP ローテに備える</li>
+          </ul>
+        </div>
+        <div class="box amber" style="padding:10px 12px">
+          <h3>② WAF は文字列より構造で検証</h3>
+          <ul class="compact" style="font-size:11.2px">
+            <li>PL2 で Block し、トークンは<b>セグメント数と署名長</b>を検査</li>
+            <li><code>t:normalisePath</code> と、JSON を展開した <code>ARGS</code> で回避を防ぐ</li>
+          </ul>
+        </div>
+        <div class="box green" style="padding:10px 12px">
+          <h3>③ 本丸はアプリ側で直す</h3>
+          <ul class="compact" style="font-size:11.2px">
+            <li>全 API で<b>所有者と権限をチェック</b>（IDOR / BOLA / BFLA）</li>
+            <li>JWT は <code>RS256</code> に固定し、短い <code>exp</code> とサーバー側の失効管理を持つ</li>
+          </ul>
+        </div>
+        <div class="box purple" style="padding:10px 12px">
+          <h3>④ 鍵と実行環境を隔離する</h3>
+          <ul class="compact" style="font-size:11.2px">
+            <li>秘密鍵をコードから外す。<b>漏れた鍵の正規署名は WAF で防げない</b></li>
+            <li><code>docker.sock</code> を渡さず、隔離環境で AOF を使い検知を試し続ける</li>
+          </ul>
+        </div>
+      </div>
+      <div class="vs-banner" style="margin-top:7px">
+        <span>⏱️ <b>勝負は最初の 2 分</b>：第 1 戦の侵害は +2m13s、第 3 戦の初回 Auto-BAN は +1m46s。UA は偽装でき、社内 NAT では正規利用でも混在するため、<b>UA 単独で BAN せず、行動の兆候と組み合わせて判定</b>する。</span>
       </div>
     </section>
 
@@ -1064,7 +1034,7 @@
     <div class="nav-btns">
       <button onclick="prevSlide()">← 前へ</button>
       <select id="slideJump" onchange="goSlide(Number(this.value))"></select>
-      <span id="slideCounter" style="font-family:var(--mono);font-size:12px;color:#475569;min-width:54px;text-align:center">1 / 22</span>
+      <span id="slideCounter" style="font-family:var(--mono);font-size:12px;color:#475569;min-width:54px;text-align:center">1 / 20</span>
       <button onclick="nextSlide()">次へ →</button>
       <button onclick="window.print()" title="PDFとして保存">🖨️ PDF保存</button>
     </div>
@@ -1090,7 +1060,19 @@ function goSlide(idx) {
   jump.value = String(cur);
   document.getElementById("slideCounter").textContent = `${cur + 1} / ${slides.length}`;
   document.getElementById("progFill").style.width = `${((cur + 1) / slides.length) * 100}%`;
+  fitSlide();
 }
+/* 画面が低くてもスクロールが出ないよう、はみ出す分だけ中身を縮小する */
+function fitSlide() {
+  const s = slides[cur];
+  const setZoom = (z) => Array.from(s.children).forEach((c) => (c.style.zoom = z));
+  let z = 1;
+  setZoom("");
+  while (s.scrollHeight > s.clientHeight && z > 0.7) { z -= 0.01; setZoom(z.toFixed(2)); }
+}
+window.addEventListener("resize", fitSlide);
+window.addEventListener("beforeprint", () => slides.forEach((s) => Array.from(s.children).forEach((c) => (c.style.zoom = ""))));
+window.addEventListener("afterprint", fitSlide);
 function nextSlide() { goSlide(cur + 1); }
 function prevSlide() { goSlide(cur - 1); }
 
