@@ -1,0 +1,41 @@
+# Started by hand only (Actions > Deploy Pages > Run workflow): publish the site branch to GitHub Pages.
+# A push publishes nothing.
+name: Deploy Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch that holds the site
+        required: true
+        default: claude/project-thread-nbxv6r
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write     # deploy to Pages
+      id-token: write  # prove to Pages where the deployment comes from
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
